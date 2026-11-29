@@ -1,14 +1,19 @@
 package main
 
 import (
+	"database/sql"
 	"log"
 	"os"
 
+	_ "github.com/lib/pq"
+
 	"github.com/niki-durak/blog-aggregator/internal/config"
+	"github.com/niki-durak/blog-aggregator/internal/database"
 )
 
 type state struct {
 	cfg *config.Config
+	db *database.Queries
 }
 
 func main() {
@@ -17,14 +22,24 @@ func main() {
 		log.Fatal(err)
 	}
 
+	dbURL := cfg.DbURL
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil{
+		log.Fatal(err)
+	}
+
 	s := &state{
 		cfg: &cfg,
+		db:  database.New(db),
 	}
 
 	cmds := commands{
 		handlers: make(map[string]func(*state, command) error),
 	}
 	cmds.register("login", handlerLogin)
+	cmds.register("register", handlerRegister)
+	cmds.register("reset", handlerReset)
+	cmds.register("users", handlerUsers)
 	if len(os.Args) < 2 {
 		log.Fatal("not enough args")
 	}
