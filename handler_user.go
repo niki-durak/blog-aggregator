@@ -49,7 +49,7 @@ func handlerRegister(s *state, cmd command) error {
 
 func handlerReset(s *state, cmd command) error {
 	err := s.db.DeleteAllUsers(context.Background())
-	if err != nil{
+	if err != nil {
 		return err
 	}
 	fmt.Printf("Database reset successfully\n")
@@ -62,7 +62,7 @@ func handlerUsers(s *state, cmd command) error {
 		return err
 	}
 	for _, user := range users {
-		if user.Name == s.cfg.CurrentUserName{
+		if user.Name == s.cfg.CurrentUserName {
 			fmt.Printf("* %s (current)\n", user.Name)
 		} else {
 			fmt.Printf("* %s\n", user.Name)

@@ -1,19 +1,19 @@
 package config
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
-	"encoding/json"
 )
 
 type Config struct {
-	DbURL string `json:"db_url"`
+	DbURL           string `json:"db_url"`
 	CurrentUserName string `json:"current_user_name"`
 }
 
 func Read() (Config, error) {
 	homeDir, err := os.UserHomeDir()
-	if err != nil{
+	if err != nil {
 		return Config{}, err
 	}
 	filePath := filepath.Join(homeDir, ".gatorconfig.json")
@@ -40,13 +40,13 @@ func write(cfg Config) error {
 		return err
 	}
 	homeDir, err := os.UserHomeDir()
-	if err != nil{
+	if err != nil {
 		return err
 	}
 	filePath := filepath.Join(homeDir, ".gatorconfig.json")
 	err = os.WriteFile(filePath, data, 0600)
 	if err != nil {
 		return err
-	} 
+	}
 	return nil
 }

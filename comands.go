@@ -19,7 +19,7 @@ func (c *commands) register(name string, f func(*state, command) error) {
 
 func (c *commands) run(s *state, cmd command) error {
 	handler, ok := c.handlers[cmd.name]
-	if ok{
+	if ok {
 		return handler(s, cmd)
 	}
 	return fmt.Errorf("unknown command: %s", cmd.name)
