@@ -3,6 +3,11 @@ package main
 import (
 	"context"
 	"fmt"
+	"time"
+
+	"database/sql"
+	"github.com/google/uuid"
+	"github.com/niki-durak/blog-aggregator/internal/database"
 )
 
 func scrapeFeeds(s *state) error {
@@ -19,7 +24,33 @@ func scrapeFeeds(s *state) error {
 		return err
 	}
 	for _, post := range rss.Channel.Item {
-		fmt.Println(post.Title)
+		publishedAt, err := time.Parse(time.RFC1123Z, post.PubDate)
+		if err != nil{
+			fmt.Println(err)
+		}
+		publishedAtNull := sql.NullTime{
+			Time:  publishedAt,
+			Valid: err == nil,
+		}
+		description := sql.NullString{
+			String: post.Description,
+			Valid:  post.Description != "",
+		}
+
+		params := database.CreatePostParams{
+			ID:          uuid.New(),
+			CreatedAt:   time.Now(),
+			UpdatedAt:   time.Now(),
+			Title:       post.Title,
+			Url:         post.Link,
+			Description: description,
+			PublishedAt: publishedAtNull,
+			FeedID:      feed.ID,
+		}
+		_, err = s.db.CreatePost(context.Background(), params)
+		if err != nil{
+			fmt.Println(err)
+		}
 	}
 	return nil
 }
