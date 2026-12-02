@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"database/sql"
+	"github.com/lib/pq"
 	"github.com/google/uuid"
 	"github.com/niki-durak/blog-aggregator/internal/database"
 )
@@ -48,7 +49,10 @@ func scrapeFeeds(s *state) error {
 			FeedID:      feed.ID,
 		}
 		_, err = s.db.CreatePost(context.Background(), params)
-		if err != nil{
+		if err != nil {
+			if pqErr, ok := err.(*pq.Error); ok && pqErr.Code == "23505" {
+				continue
+			}
 			fmt.Println(err)
 		}
 	}
